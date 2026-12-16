@@ -7,9 +7,9 @@ Small always-on-top pills for the Windows taskbar that show, at a glance:
 
 They are styled to sit next to a dark, pill-style taskbar, and their colours follow thresholds: **green** below 75%, **yellow** from 75%, **red** from 90%.
 
-![RAM, Commit and CPU as three columns](docs/ram-three-columns.png)
+<img src="docs/hero.svg" alt="The system pill (RAM, Commit, CPU) and the Claude pill on a taskbar" width="820">
 
-![Claude plan limits](docs/claude-pill.png)
+*Illustrations use example values and the same sizes and colours as the program.*
 
 It is a single C# file with no dependencies beyond Windows itself. It was built after a machine hung because it ran out of *commit* memory while RAM still looked fine, so the pill shows Commit next to RAM.
 
@@ -23,7 +23,13 @@ It is a single C# file with no dependencies beyond Windows itself. It was built 
 | **Claude Code, logged in** with a Claude Pro or Max plan *(only for the Claude pill)* | The Claude pill reads the login Claude Code keeps in `%USERPROFILE%\.claude\.credentials.json`. Without it, the pill shows "Unavailable" and the RAM pill works as normal. |
 | Internet access *(only for the Claude pill)* | Limits are fetched from Anthropic once a minute. |
 
-## Build and run
+## Download
+
+Get **RamGlance.exe** from the [latest release](https://github.com/YusufABM/ram-glance/releases/latest) and run it. There is no installer: it is a single 45 KB file, and Windows itself supplies everything it needs (see Prerequisites).
+
+The exe is not code-signed, so the first time Windows SmartScreen may say *"Windows protected your PC"*. Click **More info**, then **Run anyway**. If you'd rather not trust a downloaded exe, build it yourself from the source below; it takes a few seconds.
+
+## Build from source
 
 ```cmd
 git clone https://github.com/YusufABM/ram-glance.git
@@ -46,12 +52,17 @@ Only one copy runs at a time; starting it again does nothing. To quit, right-cli
 | **Commit** | Memory Windows has *promised* to apps (RAM + page file). At 100% Windows runs out of memory and apps crash or the PC hangs, even if RAM is not full. | used / limit GB |
 | **CPU** | Total processor use | the busiest app right now |
 
-Each metric can be switched on or off in the right-click menu (**Show RAM**, **Show Commit**, **Show CPU**). The last one shown can't be switched off.
+#### Colour levels
 
-- One or two metrics are stacked as rows:
+Bars and percentages change colour as usage rises: green below 75%, yellow from 75%, red from 90%.
 
-  ![Two rows](docs/ram-two-rows.png)
-- Three metrics are shown as columns, like the screenshot at the top.
+<img src="docs/levels.svg" alt="The pill at 30%, 70%, 80% and 90%" width="430">
+
+#### Choose what to show
+
+Each metric can be switched on or off in the right-click menu (**Show RAM**, **Show Commit**, **Show CPU**). The last one shown can't be switched off. One or two metrics are stacked as rows, three are shown as columns:
+
+<img src="docs/layouts.svg" alt="One, two and three metrics" width="570">
 
 Double-click opens Task Manager.
 
@@ -59,16 +70,21 @@ Double-click opens Task Manager.
 
 One column per limit with the reset time (the exact clock time for the 5-hour limit, the day and time for weekly ones) and the percentage used. Each limit can be switched on or off in the right-click menu (**Show 5h**, **Show Week**, **Show Fable**), with the same rows/columns rule as above.
 
+<img src="docs/claude-levels.svg" alt="The Claude pill at different levels" width="530">
+
 A small yellow dot in the corner means the numbers are not fresh: it is showing the last known values (for example right after a start, or when offline or rate limited). Double-click opens the usage page on claude.ai.
 
 ### Hover cards
 
 Hovering a pill shows a card with more detail.
 
-| System pill | Claude pill |
-|---|---|
-| ![RAM hover card](docs/ram-hover.png) | ![Claude hover card](docs/claude-hover.png) |
-| How much memory is left before Windows runs out, then the apps using the most, with what each holds **in RAM** and what it has **reserved** (counts toward Commit). With CPU shown, also the busiest apps. | Each limit with how much is used, when it resets, and a straight-line forecast: either roughly where you will be at the reset, or, in yellow, when you will hit the limit at the current pace. |
+**System pill:** how much memory is left before Windows runs out, then the apps using the most, with what each holds **in RAM** and what it has **reserved** (counts toward Commit). With CPU shown, it also lists the busiest apps. The headline turns yellow or red as Commit fills up.
+
+<img src="docs/hover-ram.svg" alt="The system hover card when relaxed, getting tight and critical" width="100%">
+
+**Claude pill:** each limit with how much is used and when it resets, plus a straight-line forecast. The forecast is either roughly where you'll be at the reset, or, in yellow, when you'll hit the limit at the current pace. A warning line appears only when something is wrong.
+
+<img src="docs/hover-claude.svg" alt="The Claude hover card on track, about to run out, and offline" width="520">
 
 ## How it works
 
