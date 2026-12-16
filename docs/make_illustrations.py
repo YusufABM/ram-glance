@@ -84,12 +84,29 @@ def system_cols(ram, commit, cpu, ram_gb, commit_gb, top):
     return [("RAM", ram, f"{ram_gb:.1f} / 15.7 GB"), ("Commit", commit, f"{commit_gb:.1f} / 30.7 GB"), ("CPU", cpu, top)]
 
 
-# ---- 1. hero: both pills ---------------------------------------------------------------------
+# ---- 1. hero: the two pills stacked, large ----------------------------------------------------
 def hero():
-    a, wa = pill_cols(14, 12, system_cols(64, 61, 23, 10.1, 18.9, "firefox 9%"), [RAM_W, COMMIT_W, CPU_W])
-    b, wb = pill_cols(14 + wa + 10, 12, [("5h", 32, "17:30"), ("Week", 70, "Mon 12:00"), ("Fable", 93, "Mon 12:00")], [CLAUDE_W] * 3)
-    W = 14 + wa + 10 + wb + 14
-    (OUT / "hero.svg").write_text(svg(W, 62, a + b), encoding="utf-8")
+    a, wa = pill_rows(0, 0, [("RAM", 64, "10.1 / 15.7 GB"), ("CPU", 23, "firefox 9%")])
+    b, wb = pill_cols(0, 0, [("5h", 32, "17:30"), ("Week", 70, "Mon 12:00"), ("Fable", 93, "Mon 12:00")], [CLAUDE_W] * 3)
+    W = max(wa, wb) + 28
+    body = (f'<g transform="translate({(W - wa) / 2},14)">{a}</g>'
+            f'<g transform="translate({(W - wb) / 2},{14 + H + 12})">{b}</g>')
+    (OUT / "hero.svg").write_text(svg(W, 14 + H + 12 + H + 14, body, scale=3), encoding="utf-8")
+
+
+# ---- logo: a dark tile with three level bars (green, yellow, red) -------------------------------
+def logo():
+    bars = [(GOOD, 0.46), (WARN, 0.78), (CRIT, 0.93)]
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">',
+           '<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a2e"/>'
+           '<stop offset="1" stop-color="#141416"/></linearGradient></defs>',
+           '<rect x="4" y="4" width="120" height="120" rx="28" fill="url(#t)" stroke="#3e3e42" stroke-width="2"/>']
+    for i, (col, f) in enumerate(bars):
+        y = 34 + i * 26
+        out.append(f'<rect x="26" y="{y}" width="76" height="12" rx="6" fill="rgba(255,255,255,0.16)"/>')
+        out.append(f'<rect x="26" y="{y}" width="{76 * f:.1f}" height="12" rx="6" fill="{col}"/>')
+    out.append('</svg>\n')
+    (OUT / "logo.svg").write_text("".join(out), encoding="utf-8")
 
 
 # ---- 2. levels: the same pill at 30 / 70 / 80 / 90 % ------------------------------------------
@@ -247,21 +264,6 @@ def hover_claude():
     (OUT / "hover-claude.svg").write_text(svg(W, y - 4, "".join(body), scale=1.6), encoding="utf-8")
 
 
-# ---- Claude pill levels -------------------------------------------------------------------------
-def claude_levels():
-    body, y = [], 14
-    rows = [("All fine", [("5h", 22, "17:30"), ("Week", 31, "Mon 12:00"), ("Fable", 38, "Mon 12:00")]),
-            ("Fable getting close", [("5h", 48, "17:30"), ("Week", 66, "Mon 12:00"), ("Fable", 82, "Mon 12:00")]),
-            ("Fable almost used up", [("5h", 61, "17:30"), ("Week", 70, "Mon 12:00"), ("Fable", 96, "Mon 12:00")])]
-    W = 0
-    for name, ms in rows:
-        body.append(label(18, y + 19, name, 13, "#ffffff", 700))
-        p, w = pill_cols(190, y, ms, [CLAUDE_W] * 3)
-        body.append(p); W = 190 + w + 16
-        y += 52
-    (OUT / "claude-levels.svg").write_text(svg(W, y + 2, "".join(body)), encoding="utf-8")
-
-
 if __name__ == "__main__":
-    hero(); levels(); layouts(); hover_ram(); hover_claude(); claude_levels()
+    logo(); hero(); levels(); layouts(); hover_ram(); hover_claude()
     print("written:", ", ".join(sorted(p.name for p in OUT.glob("*.svg"))))
