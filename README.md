@@ -4,7 +4,7 @@
 
 <p align="center">RAM, Commit, CPU and your Claude plan limits, at a glance on the Windows taskbar.</p>
 
-<p align="center"><img src="docs/hero.svg" alt="The system pill and the Claude pill" width="100%"></p>
+<p align="center"><img src="docs/pills.svg" alt="The system pill and the Claude pill" width="100%"></p>
 
 ## Download
 

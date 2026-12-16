@@ -91,7 +91,7 @@ def hero():
     W = max(wa, wb) + 28
     body = (f'<g transform="translate({(W - wa) / 2},14)">{a}</g>'
             f'<g transform="translate({(W - wb) / 2},{14 + H + 12})">{b}</g>')
-    (OUT / "hero.svg").write_text(svg(W, 14 + H + 12 + H + 14, body, scale=3), encoding="utf-8")
+    (OUT / "pills.svg").write_text(svg(W, 14 + H + 12 + H + 14, body, scale=3), encoding="utf-8")
 
 
 # ---- logo: a dark tile with three level bars (green, yellow, red) -------------------------------
